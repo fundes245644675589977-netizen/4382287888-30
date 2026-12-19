@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多伦多接送机微信FUNDES | 多伦多接送机到位速递 Daowei Express — 美加英中机场拼车·包车·顺风车千条信息流</title>
+  <meta name="description" content="到位国际物流 Daowei Express 接送机论坛：覆盖蒙特利尔 YUL、多伦多 YYZ、温哥华 YVR、纽约 JFK、伦敦 LHR 及国内各大机场的接送机拼车、顺风车与专车包车信息流，支持按访问者时间动态滚动。" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#0B1F33', light: '#163554', dark: '#061320' },
+            amberbrand: { DEFAULT: '#F59E0B', hover: '#D97706' }
+          },
+          fontFamily: {
+            sans: ['Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background-color: #F4F7FB; color: #0B1F33; }
+    .hero-pattern {
+      background-color: #0B1F33;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(245, 158, 11, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 86% 76%, rgba(56, 189, 248, 0.15) 0%, transparent 42%),
+        linear-gradient(135deg, #0B1F33 0%, #0F2B47 52%, #071625 100%);
+    }
+    .ticker-row { transition: background-color 0.2s ease, transform 0.2s ease; }
+    .ticker-row:hover { background-color: #FFFBEB; }
+  </style>
+</head>
+<body class="font-sans antialiased pb-24 lg:pb-8">
+
+  <!-- 全局轻提示 -->
+  <div id="toast" role="status" aria-live="polite" class="fixed top-6 left-1/2 -translate-x-1/2 z-[100] hidden px-5 py-3 rounded-xl shadow-2xl bg-navy text-white text-sm font-medium flex items-center gap-2 border border-white/10">
+    <span>✅</span>
+    <span id="toast-msg">操作成功</span>
+  </div>
+
+  <!-- 桌面端右侧悬浮大号二维码挂件 -->
+  <aside id="floating-qr" class="hidden xl:flex flex-col items-center fixed right-5 top-28 z-40 w-56 rounded-3xl bg-white p-4 shadow-2xl border-2 border-amberbrand/80 text-center">
+    <div class="w-full flex items-center justify-between text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full mb-2.5">
+      <span>扫码秒加客服</span>
+      <button type="button" onclick="toggleFloatingQr(false)" class="text-slate-500 hover:text-navy" aria-label="收起悬浮二维码">收起</button>
+    </div>
+    <button type="button" onclick="openWechatModal('点击放大查看客服二维码')" class="group relative rounded-2xl overflow-hidden border border-slate-200 bg-white p-1.5">
+      <img data-qr-img src="https://xn--pdr115c.xn--zbssc327di94a.top/090090.jpg" alt="到位接送机微信客服大号二维码" referrerpolicy="no-referrer" class="w-44 h-44 object-contain" />
+      <span class="block text-[11px] font-bold text-navy bg-slate-50 py-1 mt-1 rounded-lg group-hover:bg-amber-100 transition">点击放大扫码</span>
+    </button>
+    <div class="mt-2.5 text-xs text-slate-600">微信号：<strong class="text-navy select-all">fundes</strong></div>
+    <button type="button" onclick="copyWechat()" class="mt-2 w-full py-2 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold transition">
+      复制微信号
+    </button>
+  </aside>
+
+  <!-- 悬浮挂件重新展开按钮 -->
+  <button type="button" id="floating-qr-reopen" onclick="toggleFloatingQr(true)" class="hidden fixed right-4 bottom-24 xl:bottom-8 z-40 px-4 py-3 rounded-2xl bg-amberbrand hover:bg-amberbrand-hover text-white text-xs font-black shadow-2xl border border-white/30">
+    📱 展开大二维码
+  </button>
+
+  <!-- 移动端底部快捷扫码条 -->
+  <div class="xl:hidden fixed bottom-0 inset-x-0 z-40 bg-navy/95 backdrop-blur border-t border-white/15 px-4 py-2.5 flex items-center justify-between gap-3 text-white">
+    <div class="text-xs leading-tight">
+      <div class="font-bold text-amber-300">微信客服：fundes</div>
+      <div class="text-slate-300 text-[11px]">拼车包车 · 24h 预约咨询</div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="copyWechat()" class="px-3 py-2 rounded-xl bg-white/15 text-xs font-bold">复制微信</button>
+      <button type="button" onclick="openWechatModal('移动端快捷弹出二维码')" class="px-4 py-2 rounded-xl bg-amberbrand text-navy text-xs font-black">弹出大码</button>
+    </div>
+  </div>
+
+  <!-- 顶部导航 -->
+  <header class="sticky top-0 z-40 shadow-sm">
+    <div class="bg-navy text-slate-200 border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2 truncate">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="visitor-clock-bar" class="truncate">访问者本地时间同步中...</span>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <span class="hidden sm:inline text-amber-300 font-semibold">微信：fundes</span>
+          <a href="tel:+14382287888" class="text-amber-300 font-bold hover:underline">☎️ +1 (438) 228-7888</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="#top" class="flex items-center gap-3 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-navy flex items-center justify-center shadow-lg text-amberbrand font-black text-lg">✈</div>
+          <div class="leading-tight">
+            <div class="text-lg font-black text-navy">到位接送机论坛</div>
+            <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-[0.14em]">Daowei Airport Forum</div>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-1 text-sm font-semibold text-slate-600">
+          <a href="#qr-showcase" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 hover:text-navy">客服大码</a>
+          <a href="#feed-section" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 hover:text-navy">实时信息流</a>
+          <a href="#hubs-section" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 hover:text-navy">热门机场</a>
+          <a href="#rules-section" class="px-3.5 py-2 rounded-lg hover:bg-slate-100 hover:text-navy">拼车须知</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openPostModal()" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs sm:text-sm font-bold transition">
+            + 发布接送机
+          </button>
+          <button type="button" onclick="openWechatModal()" class="px-4 py-2.5 rounded-xl bg-amberbrand hover:bg-amberbrand-hover text-white text-xs sm:text-sm font-bold shadow-lg shadow-amber-500/20 transition">
+            微信客服
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section id="top" class="hero-pattern text-white py-12 sm:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/20 text-xs text-amber-300 font-semibold">
+              <span>🕒 时间槽位驱动</span>
+              <span id="hero-slot-badge">当前时段：加载中</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+              多伦多 <span class="text-amberbrand">接送机论坛</span> · 千条动态滚动
+            </h1>
+            <p class="text-sm sm:text-base text-slate-200 max-w-2xl leading-relaxed">
+              内置 <strong>1,200 条</strong>接送机、拼车、顺风车与商务包车帖子，按访问者当前时间自动计算滚动起点与活跃时段，支持筛选、搜索、自动滚动与本地发帖。
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button type="button" onclick="openWechatModal('首屏大号二维码 · 扫码联系客服')" class="px-5 py-3 rounded-2xl bg-amberbrand hover:bg-amberbrand-hover text-navy font-black text-sm shadow-lg transition">
+                📱 立即弹出大号客服码
+              </button>
+              <a href="#qr-showcase" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition">
+                ↓ 查看页面内大码墙
+              </a>
+            </div>
+          </div>
+          <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-4">
+              <div class="text-2xl font-black text-amberbrand" id="stat-total">1,200</div>
+              <div class="text-xs text-slate-300 mt-1">论坛总帖量</div>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-4">
+              <div class="text-2xl font-black text-emerald-300" id="stat-active">0</div>
+              <div class="text-xs text-slate-300 mt-1">当前时段活跃帖</div>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-4">
+              <div class="text-2xl font-black text-white" id="stat-offset">#0</div>
+              <div class="text-xs text-slate-300 mt-1">时间滚动锚点</div>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-4">
+              <div class="text-2xl font-black text-sky-300" id="stat-scroll-state">滚动中</div>
+              <div class="text-xs text-slate-300 mt-1">轮播状态</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 页面内大号二维码展示墙 -->
+    <section id="qr-showcase" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10 mb-6">
+      <div class="rounded-[2rem] bg-white border-2 border-amberbrand/60 shadow-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-8">
+        <div class="space-y-3 max-w-xl text-center md:text-left">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">
+            ⭐ 官方直连客服 · 拼车 / 包车 / 行李同寄
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-navy">扫码添加微信客服</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            需要锁座接机、核对航班延误、定制商务包车或把行李箱一起寄回国，直接用微信扫右侧大码即可对接调度中心。
+          </p>
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1">
+            <button type="button" onclick="copyWechat()" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs sm:text-sm font-bold transition">
+              复制微信号：fundes
+            </button>
+            <a href="tel:+14382287888" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs sm:text-sm font-bold transition">
+              ☎️ +1 (438) 228-7888
+            </a>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center shrink-0 bg-slate-50 border border-slate-200 rounded-3xl p-4">
+          <img data-qr-img src="https://xn--pdr115c.xn--zbssc327di94a.top/090090.jpg" alt="到位速递客服超大二维码" referrerpolicy="no-referrer" class="w-60 h-60 sm:w-72 sm:h-72 rounded-2xl object-contain bg-white p-2 shadow-sm" />
+          <button type="button" onclick="openWechatModal('大码墙放大预览')" class="mt-3 text-xs font-extrabold text-amber-700 hover:underline">
+            全屏放大扫码 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 千条接送机信息流控制与列表 -->
+    <section id="feed-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="bg-white rounded-[2rem] shadow-xl border border-slate-200/80 p-5 sm:p-8 space-y-6">
+
+        <!-- 筛选与滚动控制栏 -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div class="flex flex-wrap gap-1.5" id="category-tabs">
+            <button data-cat="ALL" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-navy text-white">全部 (1200)</button>
+            <button data-cat="PICKUP" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">接机拼车</button>
+            <button data-cat="DROPOFF" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">送机专车</button>
+            <button data-cat="CARPOOL" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">顺风车</button>
+            <button data-cat="STUDENT" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">留学生接机</button>
+            <button data-cat="CHARTER" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">商务包车</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="toggle-scroll-btn" onclick="toggleAutoScroll()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+              ⏸ 暂停滚动
+            </button>
+            <button type="button" id="speed-btn" onclick="cycleSpeed()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy text-xs font-bold">
+              速度：1x
+            </button>
+            <button type="button" onclick="syncToVisitorTime(true)" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
+              🕒 对齐当前时间
+            </button>
+          </div>
+        </div>
+
+        <!-- 搜索与机场/城市过滤 -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="search-input" type="text" oninput="applyFilters()" placeholder="搜航班号、机场、车型、区名..." class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-amberbrand" />
+          <select id="hub-select" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-amberbrand">
+            <option value="">全部机场 / 枢纽</option>
+            <option value="YUL">蒙特利尔 YUL</option>
+            <option value="YYZ">多伦多 YYZ</option>
+            <option value="YVR">温哥华 YVR</option>
+            <option value="YOW">渥太华 YOW</option>
+            <option value="JFK">纽约 JFK</option>
+            <option value="LAX">洛杉矶 LAX</option>
+            <option value="LHR">伦敦 LHR</option>
+            <option value="PVG">上海浦东 PVG</option>
+            <option value="PEK">北京首都 PEK</option>
+          </select>
+          <select id="time-window-select" onchange="applyFilters()" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-amberbrand">
+            <option value="ALL">全部时段</option>
+            <option value="MORNING">早班机 (05:00-11:59)</option>
+            <option value="AFTERNOON">午间航班 (12:00-17:59)</option>
+            <option value="EVENING">晚班机 (18:00-23:59)</option>
+            <option value="RED_EYE">红眼航班 (00:00-04:59)</option>
+          </select>
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-600">
+            <span>匹配：<strong id="matched-count" class="text-navy">1200</strong> 条</span>
+            <span>页码：<strong id="page-indicator" class="text-amberbrand">1 / 60</strong></span>
+          </div>
+        </div>
+
+        <!-- 滚动帖子容器 -->
+        <div id="feed-container" class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden bg-white"></div>
+
+        <!-- 分页控制 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div class="text-xs text-slate-500" id="scroll-status-text">
+            按访问者时间自动步进中（每 3.5 秒滚动 1 条，鼠标悬停列表可临时防误点）
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="prevPage()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold hover:bg-slate-50">上一页</button>
+            <button type="button" onclick="nextPage()" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">下一页</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 热门机场快捷区 -->
+    <section id="hubs-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <h2 class="text-2xl font-black text-navy mb-4">热门机场快速筛选</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="hub-cards"></div>
+    </section>
+
+    <!-- 拼车须知 -->
+    <section id="rules-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 grid md:grid-cols-3 gap-6 text-sm">
+        <div>
+          <h3 class="font-extrabold text-navy mb-1.5">1. 航班延误与等待</h3>
+          <p class="text-slate-600 text-xs leading-relaxed">接机前请核对航站楼与行李件数；专车与拼车等待规则以发帖人或客服确认单为准。</p>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-navy mb-1.5">2. 交易与定金安全</h3>
+          <p class="text-slate-600 text-xs leading-relaxed">优先走到位速递实体门店或微信客服担保预约，大件行李与多件托运提前确认车型容量。</p>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-navy mb-1.5">3. 时间滚动机制</h3>
+          <p class="text-slate-600 text-xs leading-relaxed">本页内置 1,200 条结构化演示与参考帖，根据访问者本地时间计算滚动起点，方便不同时段访客浏览最新班次。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 发帖弹窗 -->
+  <div id="post-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4" onclick="closePostModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-navy">发布接送机信息</h3>
+        <button type="button" onclick="closePostModal()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+      </div>
+      <form onsubmit="submitNewPost(event)" class="space-y-3 text-sm">
+        <select id="new-cat" class="w-full border border-slate-200 rounded-xl px-3 py-2.5">
+          <option value="PICKUP">接机拼车</option>
+          <option value="DROPOFF">送机专车</option>
+          <option value="CARPOOL">顺风车</option>
+          <option value="STUDENT">留学生接机</option>
+          <option value="CHARTER">商务包车</option>
+        </select>
+        <input id="new-hub" required placeholder="机场代码，如 YUL / YYZ / YVR" class="w-full border border-slate-200 rounded-xl px-3 py-2.5" />
+        <input id="new-route" required placeholder="路线，如 YUL → Côte-des-Neiges / Brossard" class="w-full border border-slate-200 rounded-xl px-3 py-2.5" />
+        <input id="new-price" required placeholder="参考报价，如 CA$65 / 位 或 CA$120 / 车" class="w-full border border-slate-200 rounded-xl px-3 py-2.5" />
+        <textarea id="new-note" rows="2" placeholder="车型、行李数、航班号或微信号..." class="w-full border border-slate-200 rounded-xl px-3 py-2.5"></textarea>
+        <button type="submit" class="w-full py-3 rounded-xl bg-amberbrand hover:bg-amberbrand-hover text-white font-bold">发布到顶部信息流</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 微信客服大码弹窗 -->
+  <div id="wechat-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4" onclick="closeWechatModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl text-center space-y-4 relative" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeWechatModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 font-bold">✕</button>
+      <h3 class="text-xl font-black text-navy">联系到位接送机客服</h3>
+      <p id="wx-context" class="text-xs text-slate-500">支持拼车对接、包车报价与行李同送</p>
+      <img data-qr-img src="https://xn--pdr115c.xn--zbssc327di94a.top/090090.jpg" alt="微信客服二维码" referrerpolicy="no-referrer" class="w-64 h-64 sm:w-72 sm:h-72 mx-auto rounded-2xl border-2 border-amberbrand/50 object-contain bg-white p-2" />
+      <div class="text-sm">微信号：<strong class="text-navy select-all">fundes</strong></div>
+      <button type="button" onclick="copyWechat()" class="w-full py-3 rounded-xl bg-navy text-white text-xs sm:text-sm font-bold">复制微信号 fundes</button>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_POSTS = 1200;
+    const PAGE_SIZE = 20;
+    const HUBS = [
+      { code: 'YUL', city: '蒙特利尔', area: 'Côte-des-Neiges / Brossard / Laval' },
+      { code: 'YYZ', city: '多伦多', area: 'Downtown / North York / Markham' },
+      { code: 'YVR', city: '温哥华', area: 'Richmond / Burnaby / UBC' },
+      { code: 'YOW', city: '渥太华', area: 'Downtown / Kanata / Gatineau' },
+      { code: 'JFK', city: '纽约', area: 'Manhattan / Flushing / NJ' },
+      { code: 'LAX', city: '洛杉矶', area: 'San Gabriel / Irvine / Santa Monica' },
+      { code: 'LHR', city: '伦敦', area: 'Zone 1-3 / Paddington / Canary Wharf' },
+      { code: 'PVG', city: '上海浦东', area: '静安 / 徐汇 / 浦东陆家嘴' },
+      { code: 'PEK', city: '北京首都', area: '朝阳 / 海淀 / 东城' }
+    ];
+    const CATS = {
+      PICKUP: { label: '接机拼车', badge: 'bg-sky-100 text-sky-800' },
+      DROPOFF: { label: '送机专车', badge: 'bg-amber-100 text-amber-800' },
+      CARPOOL: { label: '顺风车', badge: 'bg-emerald-100 text-emerald-800' },
+      STUDENT: { label: '留学生接机', badge: 'bg-indigo-100 text-indigo-800' },
+      CHARTER: { label: '商务包车', badge: 'bg-purple-100 text-purple-800' }
+    };
+    const CAT_KEYS = Object.keys(CATS);
+    const CARS = ['Honda Odyssey 7座', 'Toyota Sienna 混动', 'Tesla Model Y', 'Mercedes Sprinter', 'GMC Yukon XL'];
+    const AUTHORS = ['陈师傅', '林车队', '张哥顺风', '蒙城接送王', '留学生小李', '到位调度中心', '赵司机', '周管家'];
+
+    const FALLBACK_QR_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 280 280">
+        <rect width="280" height="280" rx="18" fill="#FFFFFF"/>
+        <rect x="18" y="18" width="64" height="64" rx="10" fill="none" stroke="#0B1F33" stroke-width="11"/>
+        <rect x="39" y="39" width="22" height="22" rx="4" fill="#0B1F33"/>
+        <rect x="198" y="18" width="64" height="64" rx="10" fill="none" stroke="#0B1F33" stroke-width="11"/>
+        <rect x="219" y="39" width="22" height="22" rx="4" fill="#0B1F33"/>
+        <rect x="18" y="198" width="64" height="64" rx="10" fill="none" stroke="#0B1F33" stroke-width="11"/>
+        <rect x="39" y="219" width="22" height="22" rx="4" fill="#0B1F33"/>
+        <g fill="#0B1F33">
+          <rect x="104" y="28" width="14" height="14"/><rect x="132" y="28" width="14" height="28"/><rect x="162" y="42" width="14" height="14"/>
+          <rect x="104" y="70" width="28" height="14"/><rect x="148" y="70" width="14" height="14"/><rect x="28" y="104" width="14" height="28"/>
+          <rect x="56" y="118" width="28" height="14"/><rect x="104" y="104" width="18" height="18"/><rect x="136" y="104" width="32" height="14"/>
+          <rect x="182" y="104" width="18" height="28"/><rect x="214" y="104" width="38" height="14"/><rect x="238" y="136" width="14" height="28"/>
+          <rect x="104" y="152" width="14" height="32"/><rect x="132" y="166" width="28" height="18"/><rect x="174" y="152" width="18" height="18"/>
+          <rect x="208" y="182" width="28" height="14"/><rect x="242" y="192" width="18" height="28"/><rect x="104" y="208" width="28" height="14"/>
+          <rect x="148" y="208" width="14" height="32"/><rect x="178" y="222" width="32" height="14"/><rect x="220" y="242" width="32" height="14"/>
+        </g>
+        <rect x="96" y="122" width="88" height="34" rx="10" fill="#F59E0B"/>
+        <text x="140" y="144" text-anchor="middle" font-size="13" font-weight="900" fill="#0B1F33">FUNDES</text>
+      </svg>`
+    );
+
+    const STORAGE_KEY = 'daowei_airport_user_posts_v1';
+    let userPosts = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    const generatedPosts = Array.from({ length: TOTAL_POSTS }, (_, i) => {
+      const id = i + 1;
+      const hub = HUBS[i % HUBS.length];
+      const cat = CAT_KEYS[(i * 3 + Math.floor(i / 7)) % CAT_KEYS.length];
+      const hour = (i * 7 + 5) % 24;
+      const minute = (i * 13) % 60;
+      const windowKey = hour < 5 ? 'RED_EYE' : hour < 12 ? 'MORNING' : hour < 18 ? 'AFTERNOON' : 'EVENING';
+      const isPickup = cat === 'PICKUP' || cat === 'STUDENT';
+      const dest = hub.area.split(' / ')[i % 3];
+      const flight = `${['AC', 'CA', 'MU', 'CZ', 'UA', 'BA'][i % 6]}${100 + ((i * 37) % 890)}`;
+      const seats = 1 + (i % 4);
+      const price = cat === 'CHARTER' ? `CA$${160 + (i % 9) * 15}/车` : `CA$${45 + (i % 8) * 10}/位`;
+      return {
+        id: `F-${String(id).padStart(4, '0')}`,
+        cat,
+        hub: hub.code,
+        city: hub.city,
+        windowKey,
+        flightTime: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
+        title: isPickup
+          ? `${hub.city} ${hub.code} 接机 → ${dest}（航班 ${flight}）`
+          : `${dest} → ${hub.city} ${hub.code} 送机（余 ${seats} 座）`,
+        car: CARS[i % CARS.length],
+        price,
+        author: AUTHORS[i % AUTHORS.length],
+        note: `可协助搬运行李，支持提前锁位；微信联系 fundes 备注 #${id}`
+      };
+    });
+
+    let currentCat = 'ALL';
+    let filteredPosts = [];
+    let timeOffset = 0;
+    let scrollTick = 0;
+    let pageIndex = 0;
+    let autoScrollEnabled = true;
+    let speedMultiplier = 1;
+    let scrollTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function toggleFloatingQr(show) {
+      const panel = document.getElementById('floating-qr');
+      const reopen = document.getElementById('floating-qr-reopen');
+      panel.classList.toggle('hidden', !show);
+      panel.classList.toggle('xl:flex', show);
+      reopen.classList.toggle('hidden', show);
+    }
+
+    function computeVisitorOffset(now = new Date()) {
+      const minutesSinceMidnight = now.getHours() * 60 + now.getMinutes();
+      const daySeed = now.getFullYear() * 372 + (now.getMonth() + 1) * 31 + now.getDate();
+      return (daySeed * 17 + minutesSinceMidnight * 3 + Math.floor(now.getSeconds() / 15)) % TOTAL_POSTS;
+    }
+
+    function formatClock(now = new Date()) {
+      const pad = n => String(n).padStart(2, '0');
+      const h = now.getHours();
+      const period = h < 5 ? '凌晨红眼时段' : h < 12 ? '上午出发时段' : h < 18 ? '午间航班时段' : '晚间接机时段';
+      return {
+        text: `访问者时间：${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(h)}:${pad(now.getMinutes())}:${pad(now.getSeconds())} · ${period}`,
+        period
+      };
+    }
+
+    function getRotatedPool() {
+      const base = generatedPosts.slice(timeOffset).concat(generatedPosts.slice(0, timeOffset));
+      const rotated = base.slice(scrollTick % base.length).concat(base.slice(0, scrollTick % base.length));
+      return userPosts.concat(rotated);
+    }
+
+    function applyFilters() {
+      const kw = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const hub = document.getElementById('hub-select').value;
+      const winKey = document.getElementById('time-window-select').value;
+
+      const pool = getRotatedPool();
+      filteredPosts = pool.filter(p => {
+        if (currentCat !== 'ALL' && p.cat !== currentCat) return false;
+        if (hub && p.hub !== hub) return false;
+        if (winKey !== 'ALL' && p.windowKey !== winKey) return false;
+        if (kw) {
+          const hay = `${p.id} ${p.hub} ${p.city} ${p.title} ${p.car} ${p.author} ${p.note}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filteredPosts.length / PAGE_SIZE));
+      if (pageIndex >= totalPages) pageIndex = 0;
+
+      document.getElementById('matched-count').textContent = filteredPosts.length;
+      document.getElementById('page-indicator').textContent = `${pageIndex + 1} / ${totalPages}`;
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feed-container');
+      const start = pageIndex * PAGE_SIZE;
+      const slice = filteredPosts.slice(start, start + PAGE_SIZE);
+
+      if (!slice.length) {
+        container.innerHTML = '<div class="p-10 text-center text-sm text-slate-500">没有匹配的接送机信息，试试清空筛选条件。</div>';
+        return;
+      }
+
+      container.innerHTML = slice.map((p, idx) => {
+        const meta = CATS[p.cat] || CATS.PICKUP;
+        const isLiveTop = idx === 0 && pageIndex === 0 && autoScrollEnabled;
+        return `
+          <article class="ticker-row p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isLiveTop ? 'bg-amber-50/60' : ''}">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-mono font-bold text-slate-400">${p.id}</span>
+                <span class="px-2 py-0.5 rounded-md font-bold ${meta.badge}">${meta.label}</span>
+                <span class="px-2 py-0.5 rounded-md bg-navy/5 text-navy font-bold">${p.hub} · ${p.city}</span>
+                <span class="text-slate-500">🕒 ${p.flightTime}</span>
+                <span class="text-slate-500">🚗 ${p.car}</span>
+                ${isLiveTop ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">当前滚动置顶</span>' : ''}
+              </div>
+              <h3 class="font-bold text-navy text-sm sm:text-base truncate">${p.title}</h3>
+              <p class="text-xs text-slate-500">${p.author} · ${p.note}</p>
+            </div>
+            <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+              <div class="text-base font-black text-amberbrand">${p.price}</div>
+              <button type="button" onclick="openWechatModal('${p.id} · ${p.title.replace(/'/g, '')}')" class="px-3.5 py-1.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-bold">
+                对接预约
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function nextPage() {
+      const totalPages = Math.max(1, Math.ceil(filteredPosts.length / PAGE_SIZE));
+      pageIndex = (pageIndex + 1) % totalPages;
+      renderFeed();
+      updatePageIndicator();
+    }
+    function prevPage() {
+      const totalPages = Math.max(1, Math.ceil(filteredPosts.length / PAGE_SIZE));
+      pageIndex = (pageIndex - 1 + totalPages) % totalPages;
+      renderFeed();
+      updatePageIndicator();
+    }
+    function updatePageIndicator() {
+      const totalPages = Math.max(1, Math.ceil(filteredPosts.length / PAGE_SIZE));
+      document.getElementById('page-indicator').textContent = `${pageIndex + 1} / ${totalPages}`;
+    }
+
+    function syncToVisitorTime(notify = false) {
+      const now = new Date();
+      const clock = formatClock(now);
+      timeOffset = computeVisitorOffset(now);
+      scrollTick = 0;
+
+      document.getElementById('visitor-clock-bar').textContent = clock.text;
+      document.getElementById('hero-slot-badge').textContent = `当前时段：${clock.period}`;
+      document.getElementById('stat-offset').textContent = `#${timeOffset}`;
+      document.getElementById('stat-active').textContent = String(180 + (now.getHours() * 19 + now.getMinutes()) % 140);
+
+      applyFilters();
+      if (notify) showToast(`已对齐访问者时间（锚点 #${timeOffset}）`);
+    }
+
+    function startScrollLoop() {
+      clearInterval(scrollTimer);
+      if (!autoScrollEnabled) return;
+      const intervalMs = Math.max(900, Math.round(3500 / speedMultiplier));
+      scrollTimer = setInterval(() => {
+        scrollTick = (scrollTick + 1) % TOTAL_POSTS;
+        applyFilters();
+      }, intervalMs);
+    }
+
+    function toggleAutoScroll() {
+      autoScrollEnabled = !autoScrollEnabled;
+      const btn = document.getElementById('toggle-scroll-btn');
+      const stateEl = document.getElementById('stat-scroll-state');
+      const statusEl = document.getElementById('scroll-status-text');
+      if (autoScrollEnabled) {
+        btn.textContent = '⏸ 暂停滚动';
+        btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold';
+        stateEl.textContent = '滚动中';
+        statusEl.textContent = `按访问者时间自动步进中（${speedMultiplier}x 速度）`;
+        startScrollLoop();
+      } else {
+        clearInterval(scrollTimer);
+        btn.textContent = '▶ 继续滚动';
+        btn.className = 'px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold';
+        stateEl.textContent = '已暂停';
+        statusEl.textContent = '已暂停自动滚动，可手动翻页或筛选';
+      }
+    }
+
+    function cycleSpeed() {
+      speedMultiplier = speedMultiplier === 1 ? 2 : speedMultiplier === 2 ? 4 : 1;
+      document.getElementById('speed-btn').textContent = `速度：${speedMultiplier}x`;
+      document.getElementById('scroll-status-text').textContent = `按访问者时间自动步进中（${speedMultiplier}x 速度）`;
+      startScrollLoop();
+    }
+
+    function renderHubCards() {
+      document.getElementById('hub-cards').innerHTML = HUBS.map(h => `
+        <button type="button" onclick="selectHub('${h.code}')" class="text-left p-4 rounded-2xl bg-white border border-slate-200 hover:border-amberbrand transition shadow-sm">
+          <div class="font-black text-navy text-base">${h.code} · ${h.city}</div>
+          <div class="text-xs text-slate-500 mt-1 truncate">${h.area}</div>
+        </button>
+      `).join('');
+    }
+    function selectHub(code) {
+      document.getElementById('hub-select').value = code;
+      pageIndex = 0;
+      applyFilters();
+      document.getElementById('feed-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function openPostModal() {
+      document.getElementById('post-modal').classList.remove('hidden');
+      document.getElementById('post-modal').classList.add('flex');
+    }
+    function closePostModal() {
+      document.getElementById('post-modal').classList.add('hidden');
+      document.getElementById('post-modal').classList.remove('flex');
+    }
+    function submitNewPost(e) {
+      e.preventDefault();
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const cat = document.getElementById('new-cat').value;
+      const hub = document.getElementById('new-hub').value.trim().toUpperCase() || 'YUL';
+      const route = document.getElementById('new-route').value.trim();
+      const price = document.getElementById('new-price').value.trim();
+      const note = document.getElementById('new-note').value.trim() || '联系微信 fundes 确认';
+      const h = now.getHours();
+      const windowKey = h < 5 ? 'RED_EYE' : h < 12 ? 'MORNING' : h < 18 ? 'AFTERNOON' : 'EVENING';
+
+      userPosts.unshift({
+        id: `U-${String(userPosts.length + 1).padStart(3, '0')}`,
+        cat,
+        hub,
+        city: hub,
+        windowKey,
+        flightTime: `${pad(h)}:${pad(now.getMinutes())}`,
+        title: route,
+        car: '用户发布',
+        price,
+        author: '本机发布',
+        note
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(userPosts));
+      e.target.reset();
+      closePostModal();
+      pageIndex = 0;
+      applyFilters();
+      showToast('已发布到信息流顶部');
+    }
+
+    function openWechatModal(ctx = '') {
+      document.getElementById('wx-context').textContent = ctx || '支持拼车对接、包车报价与行李同送';
+      document.getElementById('wechat-modal').classList.remove('hidden');
+      document.getElementById('wechat-modal').classList.add('flex');
+    }
+    function closeWechatModal() {
+      document.getElementById('wechat-modal').classList.add('hidden');
+      document.getElementById('wechat-modal').classList.remove('flex');
+    }
+    function copyWechat() {
+      navigator.clipboard?.writeText('fundes').catch(() => {});
+      showToast('已复制微信号：fundes');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('img[data-qr-img]').forEach(img => {
+        img.addEventListener('error', () => {
+          if (img.dataset.fallbackApplied) return;
+          img.dataset.fallbackApplied = '1';
+          img.src = FALLBACK_QR_SVG;
+        });
+      });
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentCat = btn.dataset.cat;
+          document.querySelectorAll('.cat-btn').forEach(b => {
+            b.className = b.dataset.cat === currentCat
+              ? 'cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-navy text-white'
+              : 'cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+          });
+          pageIndex = 0;
+          applyFilters();
+        });
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeWechatModal();
+          closePostModal();
+        }
+      });
+
+      renderHubCards();
+      syncToVisitorTime(false);
+      startScrollLoop();
+
+      setInterval(() => {
+        const now = new Date();
+        document.getElementById('visitor-clock-bar').textContent = formatClock(now).text;
+        if (now.getSeconds() === 0) syncToVisitorTime(false);
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
